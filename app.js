@@ -168,6 +168,18 @@ document.getElementById('btn-dismiss').addEventListener('click', () => {
   startTicker();
 });
 
+// --- Keyboard ---
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && e.target === document.body) {
+    e.preventDefault();
+    if (state.alarmActive) return;
+    state.running = !state.running;
+    state.running ? startTicker() : stopTicker();
+    save();
+    render();
+  }
+});
+
 // --- Init ---
 render();
 if (state.running && !state.alarmActive) startTicker();
