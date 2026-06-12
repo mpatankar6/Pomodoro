@@ -1,0 +1,112 @@
+:root {
+  --bg-hard: #1e2326;
+  --bg:      #272e33;
+  --bg1:     #2e383c;
+  --bg2:     #374145;
+  --bg3:     #414b50;
+  --bg4:     #495156;
+  --fg:      #d3c6aa;
+  --red:     #e67e80;
+  --orange:  #e69875;
+  --yellow:  #dbbc7f;
+  --green:   #a7c080;
+  --aqua:    #83c092;
+  --blue:    #7fbbb3;
+  --purple:  #d699b6;
+  --grey0:   #7a8478;
+  --grey1:   #859289;
+  --grey2:   #9da9a0;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg-hard);
+  color: var(--fg);
+  font-family: 'IBM Plex Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  text-align: center;
+  padding: 2rem;
+}
+
+.phase-label {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  margin-bottom: 1.25rem;
+}
+
+.phase-label.work       { color: var(--green); }
+.phase-label.shortBreak { color: var(--blue); }
+.phase-label.longBreak  { color: var(--aqua); }
+
+.timer {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 7rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.75rem;
+}
+
+.meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  color: var(--grey1);
+  margin-bottom: 0.35rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+button {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 1.05rem;
+  padding: 0.55rem 1.8rem;
+  background: var(--bg1);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.1s;
+}
+
+button:disabled { opacity: 0.35; cursor: default; }
+
+#btn-start {
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+#btn-start:hover:not(:disabled) { background: var(--bg2); }
+
+#btn-reset {
+  border: 1px solid var(--bg4);
+  color: var(--grey1);
+}
+#btn-reset:hover { background: var(--bg2); }
+
+.alarm-section { margin-top: 2rem; }
+
+#btn-dismiss {
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-size: 1.1rem;
+  padding: 0.6rem 2.5rem;
+  animation: pulse 0.9s ease-in-out infinite;
+}
+#btn-dismiss:hover { background: var(--bg2); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+
+[hidden] { display: none !important; }

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <div class="phase-label work" id="phase-label">Work</div>
+  <div class="timer" id="timer">25:00</div>
+  <div class="meta" id="meta-session">Work session 1 of 4</div>
+  <div class="meta" id="meta-total">Total work: 0:00</div>
+  <div class="controls">
+    <button id="btn-start">Start</button>
+    <button id="btn-reset">Reset</button>
+  </div>
+  <div class="alarm-section" id="alarm-section" hidden>
+    <button id="btn-dismiss">Dismiss</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
