@@ -110,3 +110,14 @@ button:disabled { opacity: 0.35; cursor: default; }
 }
 
 [hidden] { display: none !important; }
+
+.lofi-link {
+  display: inline-block;
+  margin-top: 2.5rem;
+  font-size: 0.8rem;
+  color: var(--grey1);
+  text-decoration: underline;
+  letter-spacing: 0.08em;
+}
+
+.lofi-link:hover { color: var(--fg); }
