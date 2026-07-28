@@ -1,21 +1,21 @@
 :root {
-  --bg-hard: #1e2326;
-  --bg:      #272e33;
-  --bg1:     #2e383c;
-  --bg2:     #374145;
-  --bg3:     #414b50;
-  --bg4:     #495156;
-  --fg:      #d3c6aa;
-  --red:     #e67e80;
-  --orange:  #e69875;
-  --yellow:  #dbbc7f;
-  --green:   #a7c080;
-  --aqua:    #83c092;
-  --blue:    #7fbbb3;
-  --purple:  #d699b6;
-  --grey0:   #7a8478;
-  --grey1:   #859289;
-  --grey2:   #9da9a0;
+  --bg-hard: #2E3440;
+  --bg:      #3B4252;
+  --bg1:     #434C5E;
+  --bg2:     #4C566A;
+  --bg3:     #4C566A;
+  --bg4:     #4C566A;
+  --fg:      #D8DEE9;
+  --red:     #BF616A;
+  --orange:  #D08770;
+  --yellow:  #EBCB8B;
+  --green:   #A3BE8C;
+  --aqua:    #88C0D0;
+  --blue:    #81A1C1;
+  --purple:  #B48EAD;
+  --grey0:   #4C566A;
+  --grey1:   #4C566A;
+  --grey2:   #D8DEE9;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -111,13 +111,68 @@ button:disabled { opacity: 0.35; cursor: default; }
 
 [hidden] { display: none !important; }
 
-.lofi-link {
-  display: inline-block;
-  margin-top: 2.5rem;
+.lofi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 4rem;
+}
+
+.lofi-label {
   font-size: 0.8rem;
-  color: var(--grey1);
-  text-decoration: underline;
+  color: var(--grey2);
   letter-spacing: 0.08em;
 }
 
-.lofi-link:hover { color: var(--fg); }
+.lofi-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 42px;
+  background: var(--bg1);
+  border-radius: 0;
+  padding: 0 1rem;
+}
+
+.lofi-btn {
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lofi-btn:hover { color: var(--aqua); }
+
+.lofi-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg2);
+  cursor: pointer;
+}
+.lofi-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--aqua);
+  border: none;
+}
+.lofi-volume::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--aqua);
+  border: none;
+}

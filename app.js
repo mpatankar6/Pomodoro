@@ -180,6 +180,56 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// --- Lofi radio ---
+// Custom play/pause button + volume slider. Auto-reconnect keeps the live
+// stream playing through brief network drops in long sessions.
+const lofiAudio = document.getElementById('lofi-audio');
+const btnLofi = document.getElementById('btn-lofi');
+const lofiVolume = document.getElementById('lofi-volume');
+const LOFI_STREAM = lofiAudio.getAttribute('src');
+let lofiOn = false;       // whether the user wants it playing
+let lofiReconnect = null;
+
+lofiAudio.volume = Number(lofiVolume.value);
+
+function renderLofi() {
+  btnLofi.textContent = lofiOn ? '⏸' : '▶';
+  btnLofi.setAttribute('aria-label', lofiOn ? 'Pause' : 'Play');
+  btnLofi.setAttribute('aria-pressed', String(lofiOn));
+}
+
+btnLofi.addEventListener('click', () => {
+  if (lofiOn) {
+    lofiOn = false;
+    clearTimeout(lofiReconnect);
+    lofiReconnect = null;
+    lofiAudio.pause();
+  } else {
+    lofiOn = true;
+    lofiAudio.play().catch(reconnectLofi);
+  }
+  renderLofi();
+});
+
+lofiVolume.addEventListener('input', () => {
+  lofiAudio.volume = Number(lofiVolume.value);
+});
+
+// Live streams occasionally drop; reload with a fresh connection and resume.
+function reconnectLofi() {
+  if (!lofiOn || lofiReconnect) return;
+  lofiReconnect = setTimeout(() => {
+    lofiReconnect = null;
+    if (!lofiOn) return;
+    lofiAudio.src = LOFI_STREAM + '?t=' + Date.now();
+    lofiAudio.load();
+    lofiAudio.play().catch(reconnectLofi);
+  }, 2000);
+}
+
+lofiAudio.addEventListener('error', reconnectLofi);
+lofiAudio.addEventListener('ended', reconnectLofi);
+
 // --- Init ---
 render();
 if (state.running && !state.alarmActive) startTicker();

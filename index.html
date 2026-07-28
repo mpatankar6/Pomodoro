@@ -22,7 +22,14 @@
   <div class="alarm-section" id="alarm-section" hidden>
     <button id="btn-dismiss">Dismiss</button>
   </div>
-  <a class="lofi-link" href="https://www.youtube.com/watch?v=X4VbdwhkE10" target="_blank" rel="noopener">📚 lofi hip hop radio</a>
+  <div class="lofi">
+    <span class="lofi-label">📚 lofi hip hop radio</span>
+    <div class="lofi-controls">
+      <button id="btn-lofi" class="lofi-btn" type="button" aria-label="Play" aria-pressed="false">▶</button>
+      <input id="lofi-volume" class="lofi-volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">
+    </div>
+    <audio id="lofi-audio" preload="none" src="https://stream.zeno.fm/0r0xa792kwzuv"></audio>
+  </div>
 </div>
 <script src="app.js"></script>
 </body>
