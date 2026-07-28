@@ -196,24 +196,45 @@ function renderLofi() {
   btnLofi.textContent = lofiOn ? '⏸' : '▶';
   btnLofi.setAttribute('aria-label', lofiOn ? 'Pause' : 'Play');
   btnLofi.setAttribute('aria-pressed', String(lofiOn));
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.playbackState = lofiOn ? 'playing' : 'paused';
+  }
+}
+
+function playLofi() {
+  lofiOn = true;
+  lofiAudio.play().catch(reconnectLofi);
+  renderLofi();
+}
+
+function pauseLofi() {
+  lofiOn = false;
+  clearTimeout(lofiReconnect);
+  lofiReconnect = null;
+  lofiAudio.pause();
+  renderLofi();
 }
 
 btnLofi.addEventListener('click', () => {
-  if (lofiOn) {
-    lofiOn = false;
-    clearTimeout(lofiReconnect);
-    lofiReconnect = null;
-    lofiAudio.pause();
-  } else {
-    lofiOn = true;
-    lofiAudio.play().catch(reconnectLofi);
-  }
-  renderLofi();
+  lofiOn ? pauseLofi() : playLofi();
 });
 
 lofiVolume.addEventListener('input', () => {
   lofiAudio.volume = Number(lofiVolume.value);
 });
+
+// Expose the player to the OS media controls (MPRIS on Linux, media keys,
+// lock-screen widgets) via the Media Session API.
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: 'lofi hip hop radio',
+    artist: 'Pomodoro',
+    album: 'Live stream',
+  });
+  navigator.mediaSession.setActionHandler('play', playLofi);
+  navigator.mediaSession.setActionHandler('pause', pauseLofi);
+  navigator.mediaSession.setActionHandler('stop', pauseLofi);
+}
 
 // Live streams occasionally drop; reload with a fresh connection and resume.
 function reconnectLofi() {
