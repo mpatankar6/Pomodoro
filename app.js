@@ -181,16 +181,48 @@ document.addEventListener('keydown', (e) => {
 });
 
 // --- Lofi radio ---
-// Custom play/pause button + volume slider. Auto-reconnect keeps the live
-// stream playing through brief network drops in long sessions.
-const lofiAudio = document.getElementById('lofi-audio');
+// Lofi Girl's official 24/7 live stream, embedded with the YouTube IFrame
+// Player API. The custom play/pause button + volume slider drive the player;
+// auto-reconnect keeps it going through drops in long sessions.
+// Lofi Girl restarts streams now and then, which changes the ID. If the player
+// says "Video unavailable", grab the current ID from youtube.com/@LofiGirl/streams.
+const LOFI_VIDEO_ID = '4t4AQ15yj1M'; // "christmas lofi radio 🎄 cozy ambience to relax to"
 const btnLofi = document.getElementById('btn-lofi');
 const lofiVolume = document.getElementById('lofi-volume');
-const LOFI_STREAM = lofiAudio.getAttribute('src');
+let lofiPlayer = null;    // YT.Player, once the API has loaded
+let lofiReady = false;
 let lofiOn = false;       // whether the user wants it playing
 let lofiReconnect = null;
 
-lofiAudio.volume = Number(lofiVolume.value);
+function setLofiVolume() {
+  if (lofiReady) lofiPlayer.setVolume(Math.round(Number(lofiVolume.value) * 100));
+}
+
+// Called by the IFrame API script once it has loaded.
+window.onYouTubeIframeAPIReady = () => {
+  lofiPlayer = new YT.Player('lofi-player', {
+    videoId: LOFI_VIDEO_ID,
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => {
+        lofiReady = true;
+        setLofiVolume();
+        if (lofiOn) lofiPlayer.playVideo();
+      },
+      onStateChange: (e) => {
+        // Keep our button in sync if the YouTube player's own controls are used.
+        if (e.data === YT.PlayerState.PLAYING && !lofiOn) { lofiOn = true; renderLofi(); }
+        if (e.data === YT.PlayerState.PAUSED && lofiOn) { lofiOn = false; renderLofi(); }
+        if (e.data === YT.PlayerState.ENDED) reconnectLofi();
+      },
+      onError: reconnectLofi,
+    },
+  });
+};
+
+const ytApi = document.createElement('script');
+ytApi.src = 'https://www.youtube.com/iframe_api';
+document.head.append(ytApi);
 
 function renderLofi() {
   btnLofi.textContent = lofiOn ? '⏸' : '▶';
@@ -203,15 +235,16 @@ function renderLofi() {
 
 function playLofi() {
   lofiOn = true;
-  lofiAudio.play().catch(reconnectLofi);
+  if (lofiReady) lofiPlayer.playVideo(); // otherwise onReady starts it
   renderLofi();
 }
 
+// Stop (rather than pause) so resuming jumps back to the live edge.
 function pauseLofi() {
   lofiOn = false;
   clearTimeout(lofiReconnect);
   lofiReconnect = null;
-  lofiAudio.pause();
+  if (lofiReady) lofiPlayer.stopVideo();
   renderLofi();
 }
 
@@ -219,9 +252,7 @@ btnLofi.addEventListener('click', () => {
   lofiOn ? pauseLofi() : playLofi();
 });
 
-lofiVolume.addEventListener('input', () => {
-  lofiAudio.volume = Number(lofiVolume.value);
-});
+lofiVolume.addEventListener('input', setLofiVolume);
 
 // Expose the player to the OS media controls (MPRIS on Linux, media keys,
 // lock-screen widgets) via the Media Session API.
@@ -236,20 +267,14 @@ if ('mediaSession' in navigator) {
   navigator.mediaSession.setActionHandler('stop', pauseLofi);
 }
 
-// Live streams occasionally drop; reload with a fresh connection and resume.
+// Live streams occasionally drop; reload the stream and resume.
 function reconnectLofi() {
   if (!lofiOn || lofiReconnect) return;
   lofiReconnect = setTimeout(() => {
     lofiReconnect = null;
-    if (!lofiOn) return;
-    lofiAudio.src = LOFI_STREAM + '?t=' + Date.now();
-    lofiAudio.load();
-    lofiAudio.play().catch(reconnectLofi);
+    if (lofiOn && lofiReady) lofiPlayer.loadVideoById(LOFI_VIDEO_ID);
   }, 2000);
 }
-
-lofiAudio.addEventListener('error', reconnectLofi);
-lofiAudio.addEventListener('ended', reconnectLofi);
 
 // --- Init ---
 render();

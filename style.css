@@ -176,3 +176,17 @@ button:disabled { opacity: 0.35; cursor: default; }
   background: var(--aqua);
   border: none;
 }
+
+/* YouTube's API policies require the embedded player to stay visible,
+   at least 200x200, so it sits small under the controls. */
+.lofi-player {
+  width: 356px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+}
+.lofi-player iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
