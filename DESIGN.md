@@ -15,4 +15,4 @@ Fully static web app. No dev server required, no bundler, just static assets. Ju
 Keep it extremely simple, no fancy styling. This is a personal tool, it does not need to look impressive.
 Use modern JS and CSS practices.
 Use IBM Plex font faces.
-Use the Everforest Dark Hard color palette: https://everforest.vercel.app/palette
+Use a plain monochrome palette: dark gray background with light text, inverted under `prefers-color-scheme: light`.
