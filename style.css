@@ -23,7 +23,7 @@
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: system-ui, sans-serif;
   line-height: 1.5;
   min-height: 100vh;
   display: flex;
@@ -43,14 +43,14 @@ body {
 }
 
 .timer {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, monospace;
   font-size: 6rem;
   line-height: 1;
   margin-bottom: 1rem;
 }
 
 .meta {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: ui-monospace, monospace;
   color: var(--muted);
 }
 

@@ -14,5 +14,5 @@ Fully static web app. No dev server required, no bundler, just static assets. Ju
 ## Design Notes
 Keep it extremely simple, no fancy styling. This is a personal tool, it does not need to look impressive.
 Use modern JS and CSS practices.
-Use IBM Plex font faces.
+Use the system sans-serif and monospace fonts.
 Use a plain monochrome palette: dark gray background with light text, inverted under `prefers-color-scheme: light`.
