@@ -20,7 +20,11 @@
     <button id="btn-dismiss">Dismiss</button>
   </div>
   <div class="lofi">
-    <span class="lofi-label">📚 lofi hip hop radio</span>
+    <div class="lofi-station">
+      <button id="btn-lofi-prev" class="lofi-switch" type="button" aria-label="Previous station">‹</button>
+      <span id="lofi-label" class="lofi-label">📚 lofi hip hop radio</span>
+      <button id="btn-lofi-next" class="lofi-switch" type="button" aria-label="Next station">›</button>
+    </div>
     <div class="lofi-controls">
       <button id="btn-lofi" class="lofi-btn" type="button" aria-label="Play" aria-pressed="false">▶</button>
       <input id="lofi-volume" class="lofi-volume" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">

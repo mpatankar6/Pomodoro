@@ -178,6 +178,11 @@ document.addEventListener('keydown', (e) => {
     save();
     render();
   }
+  // Arrow keys switch lofi station (but leave them alone on the volume slider).
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.tagName !== 'INPUT') {
+    e.preventDefault();
+    switchLofi(e.key === 'ArrowLeft' ? -1 : 1);
+  }
 });
 
 // --- Lofi radio ---
@@ -186,7 +191,14 @@ document.addEventListener('keydown', (e) => {
 // auto-reconnect keeps it going through drops in long sessions.
 // Lofi Girl restarts streams now and then, which changes the ID. If the player
 // says "Video unavailable", grab the current ID from youtube.com/@LofiGirl/streams.
-const LOFI_VIDEO_ID = '4t4AQ15yj1M'; // "christmas lofi radio 🎄 cozy ambience to relax to"
+// Left/right arrow keys (or the ‹ › buttons) switch between stations.
+const LOFI_STATIONS = [
+  { id: 'jfKfPfyJRdk', label: '📚 lofi hip hop radio' },     // "lofi hip hop radio 📚 beats to relax/study to"
+  { id: '4t4AQ15yj1M', label: '🎄 christmas lofi radio' },   // "christmas lofi radio 🎄 cozy ambience to relax to"
+];
+let lofiStation = Number(localStorage.getItem('pomodoro-lofi-station')) || 0;
+if (!LOFI_STATIONS[lofiStation]) lofiStation = 0;
+const lofiLabel = document.getElementById('lofi-label');
 const btnLofi = document.getElementById('btn-lofi');
 const lofiVolume = document.getElementById('lofi-volume');
 let lofiPlayer = null;    // YT.Player, once the API has loaded
@@ -201,7 +213,7 @@ function setLofiVolume() {
 // Called by the IFrame API script once it has loaded.
 window.onYouTubeIframeAPIReady = () => {
   lofiPlayer = new YT.Player('lofi-player', {
-    videoId: LOFI_VIDEO_ID,
+    videoId: LOFI_STATIONS[lofiStation].id,
     playerVars: { playsinline: 1, rel: 0 },
     events: {
       onReady: () => {
@@ -225,6 +237,7 @@ ytApi.src = 'https://www.youtube.com/iframe_api';
 document.head.append(ytApi);
 
 function renderLofi() {
+  lofiLabel.textContent = LOFI_STATIONS[lofiStation].label;
   btnLofi.textContent = lofiOn ? '⏸' : '▶';
   btnLofi.setAttribute('aria-label', lofiOn ? 'Pause' : 'Play');
   btnLofi.setAttribute('aria-pressed', String(lofiOn));
@@ -254,17 +267,38 @@ btnLofi.addEventListener('click', () => {
 
 lofiVolume.addEventListener('input', setLofiVolume);
 
+// Switch station (dir = -1 or +1), keeping the current play/pause state.
+function switchLofi(dir) {
+  lofiStation = (lofiStation + dir + LOFI_STATIONS.length) % LOFI_STATIONS.length;
+  localStorage.setItem('pomodoro-lofi-station', String(lofiStation));
+  clearTimeout(lofiReconnect);
+  lofiReconnect = null;
+  const id = LOFI_STATIONS[lofiStation].id;
+  if (lofiReady) lofiOn ? lofiPlayer.loadVideoById(id) : lofiPlayer.cueVideoById(id);
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = lofiMetadata();
+  renderLofi();
+}
+
+document.getElementById('btn-lofi-prev').addEventListener('click', () => switchLofi(-1));
+document.getElementById('btn-lofi-next').addEventListener('click', () => switchLofi(1));
+
 // Expose the player to the OS media controls (MPRIS on Linux, media keys,
 // lock-screen widgets) via the Media Session API.
 if ('mediaSession' in navigator) {
-  navigator.mediaSession.metadata = new MediaMetadata({
-    title: 'lofi hip hop radio',
-    artist: 'Pomodoro',
-    album: 'Live stream',
-  });
+  navigator.mediaSession.metadata = lofiMetadata();
   navigator.mediaSession.setActionHandler('play', playLofi);
   navigator.mediaSession.setActionHandler('pause', pauseLofi);
   navigator.mediaSession.setActionHandler('stop', pauseLofi);
+  navigator.mediaSession.setActionHandler('previoustrack', () => switchLofi(-1));
+  navigator.mediaSession.setActionHandler('nexttrack', () => switchLofi(1));
+}
+
+function lofiMetadata() {
+  return new MediaMetadata({
+    title: LOFI_STATIONS[lofiStation].label.replace(/^\S+\s/, ''),
+    artist: 'Pomodoro',
+    album: 'Live stream',
+  });
 }
 
 // Live streams occasionally drop; reload the stream and resume.
@@ -272,11 +306,12 @@ function reconnectLofi() {
   if (!lofiOn || lofiReconnect) return;
   lofiReconnect = setTimeout(() => {
     lofiReconnect = null;
-    if (lofiOn && lofiReady) lofiPlayer.loadVideoById(LOFI_VIDEO_ID);
+    if (lofiOn && lofiReady) lofiPlayer.loadVideoById(LOFI_STATIONS[lofiStation].id);
   }, 2000);
 }
 
 // --- Init ---
+renderLofi();
 render();
 if (state.running && !state.alarmActive) startTicker();
 if (state.alarmActive) startAlarm();

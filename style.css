@@ -91,7 +91,28 @@ button:disabled { opacity: 0.4; cursor: default; }
   margin-top: 3rem;
 }
 
+.lofi-station {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lofi-switch {
+  background: none;
+  border: none;
+  padding: 0 0.25rem;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.lofi-switch:hover:not(:disabled) {
+  background: none;
+  color: var(--fg);
+}
+
 .lofi-label {
+  min-width: 11rem;
+  text-align: center;
   font-size: 0.875rem;
   color: var(--muted);
 }
