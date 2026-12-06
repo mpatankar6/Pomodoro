@@ -193,7 +193,7 @@ document.addEventListener('keydown', (e) => {
 // says "Video unavailable", grab the current ID from youtube.com/@LofiGirl/streams.
 // Left/right arrow keys (or the ‹ › buttons) switch between stations.
 const LOFI_STATIONS = [
-  { id: 'jfKfPfyJRdk', label: '📚 lofi hip hop radio' },     // "lofi hip hop radio 📚 beats to relax/study to"
+  { id: 'rFZHOHl-L8A', label: '📚 lofi hip hop radio' },     // "lofi hip hop radio 📚 beats to relax/study to"
   { id: '4t4AQ15yj1M', label: '🎄 christmas lofi radio' },   // "christmas lofi radio 🎄 cozy ambience to relax to"
 ];
 let lofiStation = Number(localStorage.getItem('pomodoro-lofi-station')) || 0;
